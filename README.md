@@ -1,9 +1,9 @@
-# Flowchart - VisuallyJs React
+# Flowchart in Svelte
 
-A flowchart is a type of diagram that represents a workflow, process or system, using various symbols and arrows. It is a visual tool for people to design and document the flow of logic.
+Build a flowchart and exchange its structure as Mermaid text.
 
-https://visuallyjs.com/demonstrations/flowchart
+Run `npm install` and `npm run dev` in this directory. Open the address printed by Vite. Run `npm run build` for a production build and `npm run preview` to serve it locally.
 
-## Screenshot
+Open the Mermaid modal, export the sample and import it again. Inspect the decision labels and branches on the replacement graph.
 
-![Flowchart Screenshot](https://static.visuallyjs.com/img/app-card/flowchart-2400.png)
+See the [implementation guide](ABOUT.md) for the data model, source files and extension points.

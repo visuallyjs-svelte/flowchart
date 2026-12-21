@@ -1,53 +1,64 @@
-# Flowchart Builder Implementation
+---
+documentationVersion: 1
+visuallyjsVersion: 2
+ready: true
+---
 
-This document describes how the Flowchart Builder is implemented using `@visuallyjs/browser-ui-react` and `@visuallyjs/browser-ui`.
+# Flowchart in Svelte
 
-## Components
+Build a fully featured flowchart with support for pluggable shape libraries, vertex resize/rotate, export to SVG/PNG/JPG and Mermaid import/export.
 
-The application is built using several core components from `@visuallyjs/browser-ui-react`:
+## Architecture
 
-### Core Layout
-- **`DiagramProvider`**: Wraps the entire application to provide context and manage the state of the diagram.
-- **`DiagramPaletteComponent`**: Displays a palette of shapes that users can drag onto the canvas. It is configured to show `FLOWCHART_SHAPES` and `BASIC_SHAPES`.
-- **`DiagramComponent`**: The main canvas area where the diagram is rendered.
+The palette, inspector, canvas and Mermaid dialog share one model through `SurfaceProvider`. [mermaid-codec.js](src/mermaid-codec.js) handles text conversion. The modal decides when parsed data should replace the drawing.
 
-### Canvas Enhancements
-- **`ControlsComponent`**: Provides standard zoom and pan controls, rendered as children of the `DiagramComponent`.
-- **`ExportControlsComponent`**: Handles exporting the diagram to images, with predefined dimensions.
-- **`MiniviewComponent`**: Provides a small navigation map of the entire diagram.
+[MermaidModal](src/MermaidModal.svelte) reads `surface.current` from `useSurface` and waits for `tick` after clearing the model. [ColorField](src/ColorField.svelte) binds colour changes to inspector fields.
 
-### Property Editor
-- **`InspectorComponent`**: A context-sensitive panel that allows users to edit properties of the selected node or edge.
-- **`ColorPickerComponent`**: Used within the inspector to change fill, outline, and text colors.
-- **`EdgeTypePickerComponent`**: Used to select line styles and markers (arrows) for edges.
+## Project structure
 
-## Configuration Options
+- [ColorField](src/ColorField.svelte) binds the native colour input through vjs-att and retains recent colours across selections.
+- [App](src/App.svelte) composes the views and binds their inputs.
+- [mermaid-codec.js](src/mermaid-codec.js) — `exportMermaid` and `importMermaid` translate between graph data and text.
+- [Global styles](src/index.css) provide the entry point for the layout and theme.
 
-### Diagram Options
-The `DiagramComponent` is configured with a `diagramOptions` object:
+## Initialisation
 
-- **`zoomToFit`**: Set to `true` to automatically fit the content on initial load.
-- **`shapes`**: Includes `FLOWCHART_SHAPES` and `BASIC_SHAPES` to provide a wide variety of symbols.
-- **`edges`**:
-    - `avoidVertices`: `true` - ensures edges route around nodes.
-    - `propertyMappings`: Uses `FlowchartBasicEdgeMappings()` for standard edge behavior.
-    - `allowUnattached`: `true` - allows edges to exist without being connected to nodes.
-    - `connector`: Set to `CONNECTOR_TYPE_ORTHOGONAL` with a `cornerRadius` of 10 for rounded right-angle connections.
-    - `showLabels`: `true` - enables labels on edges.
-- **`cells`**:
-    - `rotationStops`: `4` - restricts rotation to 90-degree increments.
-- **`grid`**:
-    - `size`: 50x50 grid for alignment.
-- **`lasso`**: `true` - enables area selection.
-- **`beforeStartConnect`**: Configured to add a `targetArrow` marker by default when creating new connections.
+[main.js](src/main.js) imports the stylesheet and mounts `App` on the `root` element in [index.html](index.html). [Vite](vite.config.js) compiles Svelte components with the Svelte plugin. App receives `/dataset.json` as its URL. Serve the [sample](public/dataset.json) at the site root.
 
-### Inspector Logic
-The `FlowchartInspector` uses a render prop pattern with `InspectorComponent` to show different fields based on the selected object type (`Node` or `Edge`):
+## Data model
 
-- **Nodes**: Users can edit the label, fill color, outline color, outline width, and text color. Special handling is provided for "label" type nodes (text blocks).
-- **Edges**: Users can edit the label, line style, markers, and line width.
+The [sample dataset](public/dataset.json) includes these fields on its first node.
 
- 
-## CSS Integration
-- **VisuallyJS Core**: The core styles are included in `src/index.css` via `@import "@visuallyjs/browser-ui/css/visuallyjs.css";`.
-- **App Styles**: The app styles are in `flowchart.css`, which defines the grid structure for the palette, canvas, and inspector, and the look and feel of the app.
+```json
+{
+  "id": "2",
+  "type": "decision",
+  "label": "Is it in the public domain?",
+  "x": -250,
+  "y": -500
+}
+```
+
+The example decision stores its question in `label`. Edges refer to its id, so changing the question leaves the branches connected. The export reads the current graph, including edits made since the sample loaded.
+
+## Rendering
+
+`InspectorComponent` exposes the selected object through `bind:current`. The inspector renders the matching controls and VisuallyJS commits changes to fields marked `vjs-att`.
+
+The shape palette and inspector act on the surface. Image export uses the built-in export controls.
+
+## User interactions
+
+Open Mermaid to run `exportMermaid` on `model.exportData()`. On import, `handleImport` calls `importMermaid` first. A result with no nodes or edges leaves the current drawing in place. Otherwise the modal clears and reloads the model, schedules `zoomToFit` and displays parser warnings.
+
+## Custom functionality
+
+The codec handles direction and optional styles. The sample round-trip preserved eleven nodes and fourteen edges.
+
+## Extending the application
+
+Change the first decision label in [dataset.json](public/dataset.json). Check the exported text for that question. Import it and confirm the outgoing branches remain connected. Try an empty import to check the rejection path.
+
+## Related documentation
+
+See [Building a rich content app](https://visuallyjs.com/docs/apps/building-an-app?lib=svelte) for component setup and [Adding interactivity](https://visuallyjs.com/docs/apps/adding-interactivity?lib=svelte) for event handling.
