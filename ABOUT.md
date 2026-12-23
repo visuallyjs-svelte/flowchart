@@ -8,6 +8,21 @@ ready: true
 
 Build a fully featured flowchart with support for pluggable shape libraries, vertex resize/rotate, export to SVG/PNG/JPG and Mermaid import/export.
 
+> **For coding agents.** This guide explains how the starter works and where to make changes. If you already have it running, jump to [Architecture](#architecture).
+
+## Run this starter locally
+
+Use Node.js 22.12 or later in the Node.js 22 release line.
+
+```bash
+git clone --branch 2.x https://github.com/visuallyjs-svelte/flowchart.git
+cd flowchart
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite. You should see a sample flowchart and a shape palette. Drag a connected shape and check that its connectors follow it.
+
 ## Architecture
 
 The palette, inspector, canvas and Mermaid dialog share one model through `SurfaceProvider`. [mermaid-codec.js](src/mermaid-codec.js) handles text conversion. The modal decides when parsed data should replace the drawing.
